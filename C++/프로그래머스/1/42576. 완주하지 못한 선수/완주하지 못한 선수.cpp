@@ -1,28 +1,28 @@
 #include <string>
 #include <vector>
 #include <map>
+
 using namespace std;
 
 string solution(vector<string> participant, vector<string> completion) {
-    map<string, int> mapInfos ={};
-    string answer = {}; 
+    string answer = "";
+    
+    map<string,int> mapParts ={};
     
     for(auto& iter : participant)
     {
-        mapInfos[iter]++;
+        mapParts[iter]++;
     }
     
     for(auto& iter : completion)
     {
-        mapInfos[iter]--;
+        mapParts[iter]--;
     }
     
-    for(auto& iter : mapInfos)
+    for(auto& iter : mapParts)
     {
-        if(iter.second != 0)
-        {
-            answer = iter.first;
-        }
+        if(iter.second == 1)
+            answer= iter.first;
     }
     
     return answer;
