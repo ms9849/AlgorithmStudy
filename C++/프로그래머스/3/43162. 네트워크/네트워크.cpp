@@ -3,38 +3,37 @@
 
 using namespace std;
 
-/* 방문 배열은 미리 만들어놓자. */
-int iVisited[201] = {};
+/*
+배열경로 전부 탐색하면서 네트워크 몇갠지 확인하는건..데.
+*/
 
-void DFS(int iCurNode, const vector<vector<int>>& computers, int iNumComputers)
+void DFS(int n, const vector<vector<int>>& computers, int visited[201], int iCurIdx)
 {
-    //방문.
-    iVisited[iCurNode] = 1;
+    visited[iCurIdx] = 1;
     
-    for(int i=0; i<iNumComputers; ++i)
+    for(int i=0; i<n; ++i)
     {
-        //1. 자기자신이 아닌 노드에 방문이 가능할때.
-        //2. 방문한 적이 없을때.
-        if(computers[iCurNode][i] == 1 && iCurNode != i &&
-          iVisited[i] == 0)
+        if(computers[iCurIdx-1][i] == 1 && iCurIdx-1 != i &&
+          visited[i+1] != 1)
         {
-            //"DFS" 또 방문해.
-            DFS(i, computers, iNumComputers);
+            DFS(n, computers, visited, i+1);
         }
     }
     
     return;
 }
 
+
 int solution(int n, vector<vector<int>> computers) {
+    int iVisited[201] = {};
     int answer = 0;
     
-    //n은 컴퓨터의 갯수.
-    for(int i=0; i<n; ++i)
+    for(int i=1; i<=n; ++i)
     {
-        if(!iVisited[i])
+        //방문 안했다면.
+        if(iVisited[i] != 1)
         {
-            DFS(i, computers, n);
+            DFS(n, computers, iVisited, i);
             answer++;
         }
     }
