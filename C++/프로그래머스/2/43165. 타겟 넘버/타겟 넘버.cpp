@@ -3,30 +3,25 @@
 
 using namespace std;
 
-/*
-1024 * 1024 -> 1,000,000번이라 시간 복잡도는 괜찮다.
-숫자의 크기도 적절함. 
-타겟 넘버의 크기도 적당함. 
-*/
-
-
-void DFS(const vector<int>& numbers, int target, int current, int idx, int& answer)
-{   
-    if(idx == numbers.size())
+void DFS(const vector<int>& numbers, int& iCount, int iCurNum, int iIdx, int iTarget)
+{
+    if(iIdx == numbers.size())
     {
-        if(current == target)
-            answer+=1;
+        if(iCurNum == iTarget)
+            iCount++;
         return;
     }
     
-    DFS(numbers, target, current + numbers[idx], idx+1, answer);
-    DFS(numbers, target, current - numbers[idx], idx+1, answer);
+    DFS(numbers, iCount, iCurNum + numbers[iIdx], iIdx+1, iTarget);
+    DFS(numbers, iCount, iCurNum - numbers[iIdx], iIdx+1, iTarget);
 }
 
 int solution(vector<int> numbers, int target) {
     int answer = 0;
+    int iCount = 0;
     
-    DFS(numbers, target, 0, 0, answer);
+    DFS(numbers, iCount, 0, 0, target);
     
+    answer = iCount;
     return answer;
 }
