@@ -1,26 +1,23 @@
 #include <string>
 #include <vector>
 #include <algorithm>
+#include <iostream>
+
 using namespace std;
 
 vector<int> solution(vector<int> array, vector<vector<int>> commands) {
-    vector<int> answer;
-    int iCmdSize = commands.size();
+    vector<int> answer = {};
     
-    for(int i=0; i<iCmdSize; ++i)
+    for(auto& iter : commands)
     {
-        int iFrom = commands[i][0];
-        int iTo = commands[i][1];
-        int iIdx = commands[i][2];
-        
         vector<int> vecNums = {};
         
-        for(int j=iFrom-1; j<iTo; ++j)
-            vecNums.push_back(array[j]);
-        
-        sort(vecNums.begin(), vecNums.end());
-        
-        answer.push_back(vecNums[iIdx-1]);
+        for(int i=iter[0]-1; i<=iter[1]-1; ++i)
+        {   
+            vecNums.push_back(array[i]);
+            sort(vecNums.begin(), vecNums.end());
+        }
+        answer.push_back(vecNums[iter[2]-1]);
     }
     
     return answer;
