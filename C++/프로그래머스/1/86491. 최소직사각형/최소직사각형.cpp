@@ -5,35 +5,28 @@ using namespace std;
 
 int solution(vector<vector<int>> sizes) {
     int answer = 0;
-    int iTemp = {};
-    int iSize = sizes.size();
     
-    for(int i=0; i<iSize; ++i)
+    for(auto& iter : sizes)
     {
-        //오른쪽이 왼쪽보다 크다면, 
-        if(sizes[i][0] < sizes[i][1])
+        if(iter[0] < iter[1])
         {
-            //swap
-            iTemp = sizes[i][1];
-            sizes[i][1] = sizes[i][0];
-            sizes[i][0] = iTemp;
+            int temp = iter[1];
+            iter[1] = iter[0];
+            iter[0] = temp;
         }
     }
     
-    int iLeftMax = -1;
-    int iRightMax = -1;
-    
-    for(int i=0; i<iSize; ++i)
+    int iRowMax = 0, iColMax =0;
+    for(auto& iter : sizes)
     {
-        if(sizes[i][0] > iLeftMax)
-            iLeftMax = sizes[i][0];
+        if(iter[0] > iRowMax)
+            iRowMax = iter[0];
         
-        if(sizes[i][1] > iRightMax)
-            iRightMax = sizes[i][1];
+        if(iter[1] > iColMax)
+            iColMax = iter[1];
     }
     
-    answer = iLeftMax * iRightMax;
-    
+    answer = iRowMax * iColMax;
     
     return answer;
 }
