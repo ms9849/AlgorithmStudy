@@ -1,55 +1,43 @@
 #include <string>
 #include <vector>
 #include <queue>
-#include <algorithm>
+#include <iostream>
 using namespace std;
 
-/*
-pq는 불가능. 시뮬레이션이 필요하니까, 내림차순으로 정렬된 vector 하나와
-실제 queue가 필요함.
-*/
 int solution(vector<int> priorities, int location) {
-    int answer = 0;
-    // (우선순위, 원본 인덱스)
+    int answer = 0, iCount = 0, iSize = priorities.size();
     queue<pair<int,int>> q = {};
+    priority_queue<int> pq ={};
     
-    for(int i=0; i<priorities.size(); ++i)
+    //시작할 때 몇번째 인덱스엿는지 추가적으로 기록.
+    for(int i=0; i<iSize; ++i)
     {
-        // 원본 위치를 기억하게 하면서 삽입.
-        q.push(make_pair(priorities[i],i));
+        q.push({priorities[i], i});
+        pq.push(priorities[i]);
     }
     
-    sort(priorities.begin(), priorities.end(), [](int lhs, int rhs)->bool {
-        return lhs > rhs;
-    });
-    
-    int iCount = 1;
     while(!q.empty())
     {
-        int iPrior = priorities[0];
-        
-        while(1)
+        if(q.front().first == pq.top())
         {
-            pair<int,int> p = q.front();
-            
-            if(p.first == iPrior)
-            {              
-                priorities.erase(priorities.begin());
-                q.pop();
-                if(p.second == location)
-                    return iCount;
-                iCount++;
-                break;
-            }
-            else
+            iCount++;
+            //시작 인덱스가 location과 같다면 내가 보고싶은 녀석이니까,
+            //icount 반환
+            if(location == q.front().second)
             {
-                q.push(p);   
-                q.pop();
+                cout << q.front().first << " " << q.front().second;
+                return iCount;
             }
+            
+            q.pop();
+            pq.pop();
+        }
+        else
+        {
+            q.push(q.front());
+            q.pop();   
         }
     }
-    
-    
     
     return answer;
 }
