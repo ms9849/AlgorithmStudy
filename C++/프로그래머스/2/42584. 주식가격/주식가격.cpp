@@ -1,31 +1,36 @@
 #include <string>
 #include <vector>
 #include <stack>
-
 using namespace std;
 
+int iTime[100001] ={};
+
 vector<int> solution(vector<int> prices) {
-	vector<int> answer(prices.size(), -1);
-	//값, 인덱스 순으로 저장.
-	stack<pair<int, int>> st = {};
-
-	for (int i = 0; i < prices.size(); ++i)
-	{
-		while (!st.empty() && st.top().second > prices[i])
-		{
-			answer[st.top().first] = (i - st.top().first);
-
-			//값 넣어잇
-			st.pop();
-		}
-		st.push({ i, prices[i] });
-	}
-
-	for (int i = 0; i < prices.size(); ++i)
-	{
-		if (answer[i] == -1)
-			answer[i] = prices.size() - i - 1;
-	}
-
-	return answer;
+    vector<int> answer = {};
+    stack<pair<int,int>> stNums = {};
+    int iSize = prices.size();
+    
+    for(int i=0; i<iSize; ++i)
+    {
+        while(!stNums.empty() && stNums.top().first > prices[i])
+        {
+            iTime[stNums.top().second] = i - stNums.top().second;
+            stNums.pop();
+        }
+        
+        stNums.push({prices[i], i});
+    }
+    
+    while(!stNums.empty())
+    {
+        iTime[stNums.top().second] = (iSize-1 - stNums.top().second);
+        stNums.pop();
+    }
+    
+    for(int i=0; i<iSize; ++i)
+    {
+        answer.push_back(iTime[i]);
+    }
+    
+    return answer;
 }
