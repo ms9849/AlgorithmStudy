@@ -3,37 +3,26 @@
 #include <algorithm>
 using namespace std;
 
+/*
+아깝긴한데.. 이걸 떠올릴 수 있을 것 같진 않다.
+다시 h 카운트하는 방향으로 풀어볼 것.
+*/
+
 int solution(vector<int> citations) {
     int answer = 0;
-    int iMid = 0;
-    int iMin = 0;
-    int iMax = citations.size()-1;
     int iSize = citations.size();
+    int H = 0;
     
     sort(citations.begin(), citations.end());
     
-    while(iMin <= iMax)
+    for(int i=0; i<iSize; ++i)
     {
-        iMid = (iMin + iMax) / 2;
-        // ival번 이상 인용된 논문이,
-        int iVal = citations[iMid];
-        // iSize - iMid 개 존재함.
-        int iCount = iSize - iMid;
-        // 3개 이상의 논문이 1회 이상 인용되었다면..
-        // 논문 3(h)개는 안되지.
-        if(iCount <= iVal)
+        for(int j=0; j<=citations[i]; ++j)
         {
-            iMax = iMid -1;
-            answer = iCount;
+            if(iSize - i >= j && H < j)
+                H = j;
         }
-        else
-        {
-            iMin = iMid+1;
-        }
-        
     }
     
-    
-    
-    return answer;
+    return H;
 }
