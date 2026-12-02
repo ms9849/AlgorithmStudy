@@ -1,33 +1,34 @@
 #include <string>
 #include <vector>
-
+#include <algorithm>
 using namespace std;
 
 long long solution(int n, vector<int> times) {
-    unsigned long long answer = 0;
-    unsigned long long iMin = 1, iMax = 1000000000 * 1000000000;
-    unsigned long long iTime = -1;
+    long long answer = 0;
+    //시간을 축으로 삼아.
+    
+    sort(times.begin(), times.end());
 
-    while (iMin <= iMax)
+    long long iLow =  1;
+    long long iHigh = (long long)times[times.size()-1] * (long long)n;
+    long long iMid = {};
+    
+    while(iLow <= iHigh)
     {
-        iTime = (iMin / 2) + (iMax / 2);
-        unsigned long long iSum = 0;
-
-        for (auto& iter : times)
-        {
-            iSum += iTime / iter;
-        }
-
-        if (iSum >= n)
-        {
-            answer = iTime;
-            iMax = iTime - 1;
-        }
+        iMid = (iLow + iHigh) / 2;
+        //21분이겠지 첨엔.
+        long long iPeople = {0};
+        for(auto& iter : times)
+            iPeople += iMid / iter; 
+        
+        if(iPeople < n)
+            iLow = iMid+1;
         else
         {
-            iMin = iTime + 1;
+            answer = iMid;
+            iHigh = iMid-1;   
         }
     }
-
+    
     return answer;
 }
