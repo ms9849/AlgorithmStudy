@@ -1,71 +1,43 @@
-#include <cstring>
 #include <string>
 #include <vector>
-
+#include <iostream>
 using namespace std;
 
-/*
-wires를 하나씩 없애가면서 dfs 2번 돌려서
-전력망 갯수 확인하고
-으어 끔찍해
-*/
-
-int iMap[101][101] = {};
-int iVisited[101] = {};
-int iNodeSize = {};
-
-void DFS(int iCurNode, int& iDepth)
+void DFS(const vector<vector<int>>& wires, int iCurNode, int iVisited[101], 
+        int iUnvisitable)
 {
-    for (int i = 1; i <= iNodeSize; ++i)
+    iVisited[iCurNode] = 1;
+    
+    for(int i=0; i<wires.size(); ++i)
     {
-        if (iVisited[i] == 0 && iMap[iCurNode][i] == 1)
+        if(i != iUnvisitable)
         {
-            iVisited[i] = 1;
-            iDepth++;
-            DFS(i, iDepth);
+            if(iCurNode == wires[i][0] && iVisited[wires[i][1]] == 0)
+                DFS(wires, wires[i][1], iVisited, iUnvisitable); 
+            else if(iCurNode == wires[i][1] && iVisited[wires[i][0]] == 0)
+                DFS(wires, wires[i][0], iVisited, iUnvisitable);
         }
     }
 }
 
 int solution(int n, vector<vector<int>> wires) {
-    int answer = 99999999;
-    int iSize = wires.size();
-    iNodeSize = n;
+    int answer = 9999;
 
-    for (int i = 0; i < iSize; ++i)
+    for(int i=0; i<n; ++i)
     {
-        memset(iVisited, 0, sizeof(iVisited));
-        memset(iMap, 0, sizeof(iMap));
-        //전력망 하나씩 끊어서 저장.
-        for (int j = 0; j < iSize; ++j)
+        int iVisited[101] = {};
+        DFS(wires, 1, iVisited, i);
+        
+        int iCount = 0;
+        for(int j=1; j<=n; ++j)
+            if(iVisited[j] == 1)
+                iCount++;
+        
+        if(answer > abs(n-iCount-iCount))
         {
-            if (j != i)
-            {
-                iMap[wires[j][0]][wires[j][1]] = 1;
-                iMap[wires[j][1]][wires[j][0]] = 1;
-            }
+            answer = abs(n-iCount-iCount);
         }
-
-
-        vector<int> vecDepths = { 1,1 };
-        int iIdx = 0;
-
-        for (int i = 1; i <= n; ++i)
-        {
-            if (0 == iVisited[i])
-            {
-                iVisited[i] = 1;
-                DFS(i, vecDepths[iIdx++]);
-            }
-
-        }
-
-        int iDiff = abs(vecDepths[0] - vecDepths[1]);
-
-        if (iDiff < answer)
-            answer = iDiff;
     }
-
-
+    
     return answer;
 }
