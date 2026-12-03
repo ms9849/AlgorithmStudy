@@ -1,76 +1,85 @@
 #include <iostream>
 #include <vector>
 #include <algorithm>
-
 using namespace std;
 
-vector<int> iArray{};
+/*
+sort 하고.. 
+lower bound 찾고, upper bound 찾기.
+*/
 
-int LowerBound(int iTarget, int iStart, int iEnd)
+int main()
 {
-	while (iStart <= iEnd)
-	{
-		int iMiddle = (iStart + iEnd) / 2;
-
-		// 일반적인 이분 탐색이랑 다른건.. >= 사용하는거? 이래야 같아도 계속 내려가면서 탐색하지 ㅇㅇ.
-		if (iArray[iMiddle] >= iTarget)
-		{
-			iEnd = iMiddle - 1;
-		}
-		else if(iArray[iMiddle] < iTarget)
-			iStart = iMiddle + 1;
-	}
-
-	return iStart;
-}
-
-int UpperBound(int iTarget, int iStart, int iEnd)
-{
-	while (iStart <= iEnd)
-	{
-		int iMiddle = (iStart + iEnd) / 2;
-
-		// 일반적인 이분 탐색이랑 다른건.. >= 사용하는거? 이래야 같아도 계속 내려가면서 탐색하지 ㅇㅇ.
-		 if (iArray[iMiddle] <= iTarget)
-			iStart = iMiddle + 1;
-		 else if (iArray[iMiddle] > iTarget)
-			 iEnd = iMiddle - 1;
-	}
-
-	return iStart;
-}
-
-int main(void* pArg)
-{
-	ios::sync_with_stdio(false);
-	cin.tie(nullptr);
-
 	int iN, iM;
+	int iNum;
 
+	vector<int> vecNums = {}, vecTargets = {}, vecAnswer{};
 	cin >> iN;
-
 	for (int i = 0; i < iN; ++i)
 	{
-		int iSour{};
-		cin >> iSour;
-
-		iArray.push_back(iSour);
+		cin >> iNum;
+		vecNums.push_back(iNum);
 	}
 
-	//정렬.
-	sort(iArray.begin(), iArray.end(), [](int iLhs, int iRhs)->bool {
-		return iLhs < iRhs;
-	});
+	sort(vecNums.begin(), vecNums.end());
+
 
 	cin >> iM;
-
 	for (int i = 0; i < iM; ++i)
 	{
-		int iSour{};
-		cin >> iSour;
-
-		cout << UpperBound(iSour, 0, iN - 1) - LowerBound(iSour, 0, iN - 1) << "\n";
+		cin >> iNum;
+		vecTargets.push_back(iNum);
 	}
 
+	for (int i = 0; i < vecTargets.size(); ++i)
+	{
+		int iTarget = vecTargets[i], iLow{}, iMid{}, iHigh{};
+		int iLower = {}, iUpper = {};
+
+		iLow = 0;
+		iHigh = iN - 1;
+
+		//LowerBound
+		while (iLow <= iHigh)
+		{
+			iMid = (iLow + iHigh) / 2;
+
+			if (vecNums[iMid] <= iTarget)
+			{
+				iLow = iMid + 1;
+			}
+			else if (vecNums[iMid] > iTarget)
+			{
+				iHigh = iMid - 1;
+			}
+		}
+		iUpper = iLow;
+
+
+		iLow = 0;
+		iHigh = iN - 1;
+
+		//LowerBound
+		while (iLow <= iHigh)
+		{
+			iMid = (iLow + iHigh) / 2;
+
+			if (vecNums[iMid] < iTarget)
+			{
+				iLow = iMid + 1;
+			}
+			else if (vecNums[iMid] >= iTarget)
+			{
+				iHigh = iMid - 1;
+			}
+		}
+		iLower = iLow;
+
+		vecAnswer.push_back(iUpper - iLow);
+	}
+
+	for (auto& iter : vecAnswer)
+		cout << iter << " ";
+	
 	return 0;
 }
