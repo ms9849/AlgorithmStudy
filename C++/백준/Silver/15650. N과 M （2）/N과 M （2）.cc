@@ -1,46 +1,39 @@
 #include <iostream>
-
+#include <string>
 using namespace std;
 
+int iN, iM;
 int iVisited[9] = {};
 
-void DFS(int iStart, int iCount, int iMax, int iMaxNum)
+void DFS(int iCurNode, int iDepth, string strRoute)
 {
-	if (iCount >= iMax)
+	if (iDepth == iM)
 	{
-		for (int i = 0; i < 9; ++i)
-		{
-			if (iVisited[i] == true)
-				cout << i << " ";
-		}
+		for (int i = 0; i < strRoute.length(); ++i)
+			cout << strRoute[i] << " ";
 		cout << "\n";
-
 		return;
 	}
 
-	for (int i = iStart; i <= iMaxNum; ++i)
+	for (int i = 1; i <= iN; ++i)
 	{
-		if (iVisited[i] == false)
+		if (iVisited[i] == 0 && iDepth < iM && i > iCurNode)
 		{
-			iVisited[i] = true;
-			DFS(i, iCount + 1, iMax, iMaxNum);
-			iVisited[i] = false;
+			// 1 됐다가
+			iVisited[i] = 1;
+
+			DFS(i, iDepth + 1, strRoute + to_string(i));
+			// 0 돼야지.
+			iVisited[i] = 0;
 		}
 	}
 }
 
 int main(void* pArg)
 {
-	int iN{}, iM{};
-
 	cin >> iN >> iM;
 
-	for (int i = 1; i <= iN; ++i)
-	{
-		iVisited[i] = true;
-		DFS(i, 1, iM, iN);
-		iVisited[i] = false;
-	}
+	DFS(0, 0, "");
 
 	return 0;
 }
