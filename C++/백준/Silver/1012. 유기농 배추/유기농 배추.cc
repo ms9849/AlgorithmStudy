@@ -1,82 +1,73 @@
 #include <iostream>
 #include <vector>
+#include <stack>
+#include <queue>
+#include <algorithm>
+#include <map>
 
 using namespace std;
 
-int iArray[51][51] = { 0, };
-int iVisited[51][51] = { 0, };
-int iCount = 0;
-int iM, iN;
+/* for문 한번 싹 돌면서 DFS로 영역 카운트하면 될듯? */
+/* 정말 많아야 1250번 실행하는거니까.. */
 
-vector<pair<int, int>> vecDirs = {};
+vector<pair<int, int>> vecDirs = {
+	{ 1,0 },
+	{ 0,1 },
+	{ -1,0 },
+	{ 0,-1 }
+};
 
-void DFS(int iCurY, int iCurX)
+void DFS(int iCurY, int iCurX, int iVisited[51][51], int iMap[51][51], int iN, int iM)
 {
-	if (iVisited[iCurY][iCurX] == 0)
-	{
-		iVisited[iCurY][iCurX] = 1;
+	iVisited[iCurY][iCurX] = 1;
 
-		for (int i = 0; i < 4; ++i)
+	for (int i = 0; i < 4; ++i)
+	{
+		if (iMap[iCurY + vecDirs[i].first][iCurX + vecDirs[i].second] &&
+			iCurY + vecDirs[i].first >= 0 && iCurY + vecDirs[i].first < iN &&
+			iCurX + vecDirs[i].second >= 0 && iCurX + vecDirs[i].second < iM &&
+			iVisited[iCurY + vecDirs[i].first][iCurX + vecDirs[i].second] == 0)
 		{
-			if(iCurY + vecDirs[i].first >= 0 && iCurY + vecDirs[i].first < iN &&
-				iCurX + vecDirs[i].second >= 0 && iCurX + vecDirs[i].second < iM &&
-				iArray[iCurY + vecDirs[i].first][iCurX + vecDirs[i].second] == 1)
-				DFS(iCurY + vecDirs[i].first, iCurX + vecDirs[i].second);
+			DFS(iCurY + vecDirs[i].first, iCurX + vecDirs[i].second, iVisited, iMap, iN, iM);
 		}
 	}
-	else
-		return;
 }
 
 int main(void* pArg)
 {
-	vecDirs.push_back(make_pair(1, 0));
-	vecDirs.push_back(make_pair(-1, 0));
-	vecDirs.push_back(make_pair(0, 1));
-	vecDirs.push_back(make_pair(0, -1));
-	//M이 가로, N이 세로.
-	int iT, iK;
+	//M이 가로길이, N이 세로길이
+	int iT, iM, iN, iK, iY, iX;
 
 	cin >> iT;
 
-	while (iT > 0)
+	while (iT--)
 	{
-		iCount = 0;
-
-		for (int i = 0; i <= iN; ++i)
-		{
-			for (int j = 0; j <= iM; ++j)
-			{
-				iArray[i][j] = { 0 };
-				iVisited[i][j] = { 0 };
-			}
-		}
-
+		int iMap[51][51] = {};
+		int iVisited[51][51] = {};
+		int iCount = 0;
 		cin >> iM >> iN >> iK;
+
 
 		for (int i = 0; i < iK; ++i)
 		{
-			int iX, iY;
 			cin >> iX >> iY;
 
-			iArray[iY][iX] = 1;
+			iMap[iY][iX] = 1;
 		}
 
 		for (int i = 0; i < iN; ++i)
 		{
 			for (int j = 0; j < iM; ++j)
 			{
-				if (iArray[i][j] == 1 && 0 == iVisited[i][j])
+				if (iMap[i][j] == 1 && iVisited[i][j] == 0)
 				{
-					DFS(i, j);
+					DFS(i, j, iVisited, iMap, iN, iM);
 					iCount++;
 				}
 			}
 		}
 
 		cout << iCount << "\n";
-
-		iT--;
 	}
 
 	return 0;
