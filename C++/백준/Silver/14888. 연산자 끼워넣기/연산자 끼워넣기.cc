@@ -2,85 +2,84 @@
 #include <vector>
 #include <stack>
 #include <queue>
-#include <map>
 #include <algorithm>
+#include <map>
 
 using namespace std;
 
-//덧셈 뺄셈 곱셈 나눗셈 순서.
-// 0 ,  1 ,  2 ,  3
-int iCalculator[4] = { 0, };
+/* DFS 기반 완전 탐색으로 풀이 가능. */
 int iN;
-vector<int> iNum = {};
+int iMax = -1000000001, iMin = 1000000001;
+vector<int> vecNums = {};
+vector<int> vecCalcs = { 0,0,0,0 };
 
-int iMin = 1000000001;
-int iMax = -1000000001;
-
-void BackTracking(int iDepth, int iValue)
+void DFS(int iCurNode, int iSum)
 {
-	if (iDepth == iN - 1)
+	if (iCurNode == iN)
 	{
-		if (iMin >= iValue)
-			iMin = iValue;
-
-		if (iMax <= iValue)
-			iMax = iValue;
-
+		if (iSum > iMax)
+			iMax = iSum;
+		if (iSum < iMin)
+			iMin = iSum;
 		return;
 	}
 
-	for (int i = 0; i < 4; ++i)
+	if (iCurNode == 0)
+		DFS(iCurNode + 1, vecNums[iCurNode]);
+	else
 	{
-		if (iCalculator[i] != 0)
+		// add
+		if (vecCalcs[0] > 0)
 		{
-			iCalculator[i]--; 
-			
-			switch (i)
-			{
-			case 0:
-				BackTracking(iDepth + 1, iValue + iNum[iDepth+1]);
-				break;
-			case 1:
-				BackTracking(iDepth + 1, iValue - iNum[iDepth + 1]);
-				break;
-			case 2:
-				BackTracking(iDepth + 1, iValue * iNum[iDepth + 1]);
-				break;
-			case 3:
-				BackTracking(iDepth + 1, iValue / iNum[iDepth + 1]);
-				break;
-			default:
-				break;
-			}
-
-			iCalculator[i]++;
+			vecCalcs[0]--;
+			DFS(iCurNode+1, iSum + vecNums[iCurNode]);
+			vecCalcs[0]++;
+		}
+		// sub
+		if (vecCalcs[1] > 0)
+		{
+			vecCalcs[1]--;
+			DFS(iCurNode + 1, iSum - vecNums[iCurNode]);
+			vecCalcs[1]++;
+		}
+		// mul
+		if (vecCalcs[2] > 0)
+		{
+			vecCalcs[2]--;
+			DFS(iCurNode + 1, iSum * vecNums[iCurNode]);
+			vecCalcs[2]++;
+		}
+		// div 
+		if (vecCalcs[3] > 0)
+		{
+			vecCalcs[3]--;
+			DFS(iCurNode + 1, iSum / vecNums[iCurNode]);
+			vecCalcs[3]++;
 		}
 	}
 }
 
 int main(void* pArg)
 {
-	cin >> iN;
+	int iNum;
 
+	//숫자 입력
+	cin >> iN;
 	for (int i = 0; i < iN; ++i)
 	{
-		int iSour;
-		cin >> iSour;
-
-		iNum.push_back(iSour);
+		cin >> iNum;
+		vecNums.push_back(iNum);
 	}
-
+	//연산자 입력
 	for (int i = 0; i < 4; ++i)
 	{
-		int iSour;
-		cin >> iSour;
-
-		iCalculator[i] = iSour;
+		cin >> iNum;
+		vecCalcs[i] = iNum;
 	}
 
-	BackTracking(0, iNum[0]);
+	DFS(0, 0);
 
-	cout << iMax << "\n" << iMin << "\n";
+	cout << iMax << "\n" << iMin;
 
 	return 0;
 }
