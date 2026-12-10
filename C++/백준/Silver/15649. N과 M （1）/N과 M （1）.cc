@@ -1,44 +1,39 @@
 #include <iostream>
+#include <vector>
 using namespace std;
 
-int iVisited[10] = { 0, };
-int iArray[10] = { 0, };
+int iN, iM;
+int iVisited[9] = {};
+vector<int> vecNums = {};
 
-void Recursion(int iNowNum, int iNowCnt, int iMaxNum, int iMaxCnt)
+void DFS(int iDepth, int iCurNode)
 {
-	if (iNowCnt != 0)
-		iArray[iNowCnt] = iNowNum;
-
-	if (iNowCnt == iMaxCnt)
+	if (iDepth == iM)
 	{
-		for (int i = 1; i <= iMaxCnt; ++i)
-			cout << iArray[i] << " ";
-
+		for (auto& iter : vecNums)
+			cout << iter << " ";
 		cout << "\n";
 		return;
 	}
-	
 
-	for (int i = 1; i <= iMaxNum; ++i)
+	for (int i = 1; i <= iN; ++i)
 	{
 		if (iVisited[i] == 0)
 		{
 			iVisited[i] = 1;
-			Recursion(i, iNowCnt + 1, iMaxNum, iMaxCnt);
+			vecNums.push_back(i);
+			DFS(iDepth + 1, i);
 			iVisited[i] = 0;
+			vecNums.pop_back();
 		}
 	}
 }
 
 int main()
 {
-	cin.tie(NULL);
-	ios_base::sync_with_stdio(false);
+	cin >> iN >> iM;
 
-	int iMaxNum, iMaxCnt;
+	DFS(0, -1);
 
-	cin >> iMaxNum >> iMaxCnt;
-
-	Recursion(0, 0,iMaxNum, iMaxCnt);
 	return 0;
 }
