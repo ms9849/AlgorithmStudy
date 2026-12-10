@@ -1,12 +1,6 @@
 #include <iostream>
-#include <vector>
-#include <algorithm>
 #include <queue>
-
 using namespace std;
-
-int iGraph[101][101] = { 0, };
-int iCost[101][101] = { 0, };
 
 vector<pair<int, int>> vecDirs = {
 	{1,0},
@@ -15,56 +9,60 @@ vector<pair<int, int>> vecDirs = {
 	{0,-1}
 };
 
-int main(void* pArg)
+int main()
 {
-	queue<pair<int,int>> q;
-	int iN, iM;
+	queue<pair<pair<int, int>, int>> q = {};
+	int iN{}, iM{}, iMap[101][101] = {}, iVisited[101][101] = {};
+	int iMinDepth = 100001;
+
 	cin >> iN >> iM;
 
-	iCost[1][1] = 1;
-
-
-	for (int i = 1; i <= iN; ++i)
+	for (int i = 0; i < iN; ++i)
 	{
-		string strSour;
-		cin >> strSour;
+		string strMap;
+		cin >> strMap;
 
-		for (int j = 1; j <= iM; ++j)
+		for (int j = 0; j < iM; ++j)
 		{
-
-			iGraph[i][j] = strSour[j-1] - '0';
+			iMap[i][j] = strMap[j] - '0';
 		}
 	}
-	
-	q.push(make_pair(1,1));
+
+	iVisited[0][0] = 1;
+	q.push({ {0,0}, 1 });
 
 	while (!q.empty())
 	{
-		pair<int, int> CurNode = q.front();
+		pair<int, int> CurPos = q.front().first;
+		int iDepth = q.front().second;
 
 		q.pop();
 
-		if (CurNode.first == iN && CurNode.second == iM)
+		if (CurPos.first == iN - 1 && CurPos.second == iM - 1)
 		{
-			cout << iCost[iN][iM];
-			break;
+			if (iMinDepth > iDepth)
+				iMinDepth = iDepth;
 		}
-		else if (iCost[iN][iM] != 0 && iCost[iN][iM] != 1)
-		{
-			continue;
-		}
-
 
 		for (int i = 0; i < 4; ++i)
 		{
-			if (iGraph[CurNode.first + vecDirs[i].first][CurNode.second + vecDirs[i].second] == 1 &&
-				iCost[CurNode.first + vecDirs[i].first][CurNode.second + vecDirs[i].second] == 0)
+			pair<int, int> NextPos = CurPos;
+			NextPos.first += vecDirs[i].first;
+			NextPos.second += vecDirs[i].second;
+
+
+			if (NextPos.first >= 0 && NextPos.first < iN &&
+				NextPos.second >= 0 && NextPos.second < iM &&
+				iMap[NextPos.first][NextPos.second] == 1 &&
+				iVisited[NextPos.first][NextPos.second] == 0)
 			{
-				q.push(make_pair(CurNode.first + vecDirs[i].first, CurNode.second + vecDirs[i].second));
-				iCost[CurNode.first + vecDirs[i].first][CurNode.second + vecDirs[i].second] = iCost[CurNode.first][CurNode.second] + 1;
+				iVisited[NextPos.first][NextPos.second] = 1;
+				q.push({ {NextPos.first, NextPos.second}, iDepth + 1 });
 			}
 		}
+
 	}
+	cout << iMinDepth;
 
 	return 0;
 }
