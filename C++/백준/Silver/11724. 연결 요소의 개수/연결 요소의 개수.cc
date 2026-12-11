@@ -1,40 +1,46 @@
 #include <iostream>
+#include <vector>
+#include <stack>
+#include <queue>
+#include <algorithm>
+#include <map>
+
 using namespace std;
 
-int iV, iE;
-int iVisited[1001] = { 0, };
-int iGraph[1001][1001] = { 0, };
-int iCount = 0;
+int iN, iM;
 
-void DFS(int iStartNode)
+int iMap[1001][1001] = {};
+int iVisited[1001] = {};
+
+void DFS(int iCurNode)
 {
-	iVisited[iStartNode] = 1;
+	iVisited[iCurNode] = 1;
 
-	for (int i = 1; i <= iV; ++i)
+	for (int i = 1; i <= iN; ++i)
 	{
-		if ((iGraph[iStartNode][i] == 1 || iGraph[i][iStartNode] == 1) &&
-			iVisited[i] == 0)
+		// 재귀
+		if (iMap[iCurNode][i] == 1 && iVisited[i] == 0)
+		{
 			DFS(i);
+		}
 	}
 }
 
 int main(void* pArg)
 {
-	cin.tie(0);
-	ios::sync_with_stdio(false);
+	int iSour{}, iDest{};
+	int iCount{};
+	cin >> iN >> iM;
 
-	cin >> iV >> iE;
-
-	for (int i = 0; i < iE; ++i)
+	for (int i = 0; i < iM; ++i)
 	{
-		int iSour, iDest;
 		cin >> iSour >> iDest;
-
-		iGraph[iSour][iDest] = 1;
-		iGraph[iDest][iSour] = 1;
+		//무방향 그래프라 양쪽 다 처리.
+		iMap[iSour][iDest] = 1;
+		iMap[iDest][iSour] = 1;
 	}
 
-	for (int i = 1; i <= iV; ++i)
+	for (int i = 1; i <= iN; ++i)
 	{
 		if (iVisited[i] == 0)
 		{
@@ -43,7 +49,7 @@ int main(void* pArg)
 		}
 	}
 
-	cout << iCount;
+	cout << iCount << "\n";
 
 	return 0;
 }
