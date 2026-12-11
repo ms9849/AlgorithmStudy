@@ -1,76 +1,63 @@
 #include <iostream>
+#include <vector>
+#include <stack>
 #include <queue>
+#include <algorithm>
+#include <map>
+#include <cstring>
+
 using namespace std;
 
-int iGraph[1001][1001] = { 0, };
-int iVisited[1001][1001] = { 0, };
-vector<pair<int, int>> vecDirs = {};
+vector<pair<int, int>> vecDirs = {
+	{ 1,0 },
+	{ -1,0 },
+	{ 0,1 },
+	{ 0,-1 }
+};
+int iMap[1001][1001] = {}, iN{}, iM{};
+int iVisited[1001][1001] = {};
 
 int main(void* pArg)
 {
-	ios::sync_with_stdio(false);
-	cin.tie(0);
+	queue<pair<pair<int, int>, int>> q = {};
+	cin >> iN >> iM;
 
-	int iN, iM;
-
-	int iStartX, iStartY;
-	queue <pair<int,int> > VisitNodes;
-	
-	for (int i = 0; i < 1001;++i)
-	{
-		for (int j = 0; j < 1001; ++j)
-		{
-			iVisited[i][j] = 4000;
-		}
-	}
-
-	vecDirs.push_back(make_pair(0, 1));
-	vecDirs.push_back(make_pair(1, 0));
-	vecDirs.push_back(make_pair(-1, 0));
-	vecDirs.push_back(make_pair(0, -1));
-
-	cin >> iN >> iM;;
+	memset(iVisited, -1, sizeof(iVisited));
 
 	for (int i = 0; i < iN; ++i)
 	{
 		for (int j = 0; j < iM; ++j)
 		{
-			int iNum;
+			cin >> iMap[i][j];
 
-			cin >> iNum;
-
-			iGraph[i][j] = iNum;
-
-			if (iNum == 2)
+			if (iMap[i][j] == 2)
 			{
-				iStartY = i;
-				iStartX = j;
+				q.push({ { i,j }, 0 });
+				iVisited[i][j] = 0;
 			}
 		}
 	}
 
-	VisitNodes.push(make_pair(iStartY, iStartX));
-	iVisited[iStartY][iStartX] = 0;
-
-	while (!VisitNodes.empty())
+	while (!q.empty())
 	{
-		int iCurNodeY = VisitNodes.front().first;
-		int iCurNodeX = VisitNodes.front().second;
+		pair<int, int> CurNode = q.front().first;
+		int iDepth = q.front().second;
 
-		VisitNodes.pop();
+		q.pop();
 
-		for (auto& iter : vecDirs)
+		for (int i = 0; i < 4; ++i)
 		{
-			if (iCurNodeY + iter.first >= 0 && iCurNodeY + iter.first < iN &&
-				iCurNodeX + iter.second >= 0 && iCurNodeX + iter.second < iM)
+			pair<int, int> NextNode = CurNode;
+			NextNode.first += vecDirs[i].first;
+			NextNode.second += vecDirs[i].second;
+
+			if (NextNode.first >= 0 && NextNode.first < iN &&
+				NextNode.second >= 0 && NextNode.second < iM &&
+				iVisited[NextNode.first][NextNode.second] == -1 &&
+				iMap[NextNode.first][NextNode.second] == 1)
 			{
-				if ((iVisited[iCurNodeY + iter.first][iCurNodeX + iter.second] > iVisited[iCurNodeY][iCurNodeX] + 1) &&
-					iGraph[iCurNodeY + iter.first][iCurNodeX + iter.second] == 1)
-				{
-					VisitNodes.push(make_pair(iCurNodeY + iter.first, iCurNodeX + iter.second));
-					iVisited[iCurNodeY + iter.first][iCurNodeX + iter.second] = 
-						iVisited[iCurNodeY][iCurNodeX] + 1;
-				}
+				iVisited[NextNode.first][NextNode.second] = iDepth+1;
+				q.push({ { NextNode }, iDepth + 1 });
 			}
 		}
 	}
@@ -79,10 +66,10 @@ int main(void* pArg)
 	{
 		for (int j = 0; j < iM; ++j)
 		{
-			if (iGraph[i][j] == 0)
-				cout << "0 ";
-			else if (iGraph[i][j] != 0 && iVisited[i][j] == 4000)
-				cout << "-1 ";
+			if (iMap[i][j] == 0)
+				cout << 0 << " ";
+			else if (iVisited[i][j] == -1)
+				cout << -1 << " ";
 			else
 				cout << iVisited[i][j] << " ";
 		}
