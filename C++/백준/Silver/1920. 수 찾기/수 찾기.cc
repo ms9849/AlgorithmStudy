@@ -9,8 +9,11 @@ using namespace std;
 
 int main(void* pArg)
 {
-	int iN, iM, iNum;
-	vector<int> vecNums = {}, vecTargets;
+	ios::sync_with_stdio(false);
+	cin.tie(nullptr);
+
+	int iN{}, iM{}, iNum{};
+	vector<int> vecNums{};
 
 	cin >> iN;
 	for (int i = 0; i < iN; ++i)
@@ -19,43 +22,41 @@ int main(void* pArg)
 		vecNums.push_back(iNum);
 	}
 
+	sort(vecNums.begin(), vecNums.end());
+
 	cin >> iM;
 	for (int i = 0; i < iM; ++i)
 	{
 		cin >> iNum;
-		vecTargets.push_back(iNum);
-	}
 
-	sort(vecNums.begin(), vecNums.end());
-
-	for (int i = 0; i < vecTargets.size(); ++i)
-	{
 		int iLow = 0;
 		int iHigh = vecNums.size() - 1;
-		bool isIn = false;
+		int iMid = {};
 
 		while (iLow <= iHigh)
 		{
-			int iMid = (iLow + iHigh) / 2;
-		
-			if (vecNums[iMid] == vecTargets[i])
-			{
-				isIn = true;
-				break;
-			}
-			else if (vecNums[iMid] < vecTargets[i])
-			{
-				iLow = iMid + 1;
-			}
-			else if (vecNums[iMid] > vecTargets[i])
+			iMid = (iLow + iHigh) / 2;
+
+			//high
+			if (iNum < vecNums[iMid])
 			{
 				iHigh = iMid - 1;
 			}
-
+			//low
+			else if (iNum > vecNums[iMid])
+			{
+				iLow = iMid + 1;
+			}
+			else if (iNum == vecNums[iMid])
+			{
+				cout << "1\n";
+				break;
+			}
 		}
 
 
-		cout << isIn << "\n";
+		if (iLow > iHigh)
+			cout <<"0\n";
 	}
 
 	return 0;
