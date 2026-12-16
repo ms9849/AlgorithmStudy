@@ -1,35 +1,41 @@
 #include <iostream>
 #include <vector>
-#include <queue>
 #include <algorithm>
-
 using namespace std;
 
 int iN;
 int iMap[26][26] = {};
 int iVisited[26][26] = {};
-
 vector<pair<int, int>> vecDirs = {
 	{1,0},
 	{0,1},
 	{-1,0},
 	{0,-1}
 };
+vector<int> vecAnswers = {};
 
-vector<int> vecNums = {};
-
-bool Check_Secure(int iY, int iX)
+void DFS(int iCurY, int iCurX, int& iDepth)
 {
-	if (iY >= 0 && iY < iN && iX >= 0 && iX < iN)
-		return true;
+	iDepth++;
 
-	else
-		return false;
+	for (int i = 0; i < 4; ++i)
+	{
+		int iNextY = iCurY + vecDirs[i].first;
+		int iNextX = iCurX + vecDirs[i].second;
+
+		
+		if (iNextY >= 0 && iNextY < iN &&
+			iNextX >= 0 && iNextX < iN &&
+			iVisited[iNextY][iNextX] == 0 && iMap[iNextY][iNextX] == 1)
+		{
+			iVisited[iNextY][iNextX] = 1;
+			DFS(iNextY, iNextX, iDepth);
+		}
+	}
 }
 
-int main(void* pArg)
+int main()
 {
-
 	cin >> iN;
 
 	for (int i = 0; i < iN; ++i)
@@ -37,7 +43,7 @@ int main(void* pArg)
 		string str;
 		cin >> str;
 
-		for (int j = 0; j < iN; ++j)
+		for (int j = 0; j < str.length(); ++j)
 		{
 			iMap[i][j] = str[j] - '0';
 		}
@@ -49,49 +55,22 @@ int main(void* pArg)
 		{
 			if (iVisited[i][j] == 0 && iMap[i][j] == 1)
 			{
-				queue<pair<int,int>> q = {};
-				q.push(make_pair(i, j));
+				iVisited[i][j] = 1;
 
-				int iCount = 0;
+				int iDepth = 0;
+				DFS(i, j, iDepth);
 
-				while (!q.empty())
-				{
-					pair<int, int> CurNode = q.front();
-					q.pop();
-
-					iCount++;
-					iVisited[CurNode.first][CurNode.second] = 1;
-
-
-					for (int i = 0; i < 4; ++i)
-					{
-						int iNextY = CurNode.first + vecDirs[i].first;
-						int iNextX = CurNode.second + vecDirs[i].second;
-					
-						if (Check_Secure(iNextY, iNextX) &&
-							iVisited[iNextY][iNextX] == 0 &&
-							iMap[iNextY][iNextX] == 1)
-						{
-							q.push(make_pair(iNextY, iNextX));
-							iVisited[iNextY][iNextX] = 1;
-						}
-					}
-				}
-
-				vecNums.push_back(iCount);
+				vecAnswers.push_back(iDepth);
 			}
 		}
 	}
 
-	sort(vecNums.begin(), vecNums.end());
+	sort(vecAnswers.begin(), vecAnswers.end());
 
-	
-	cout << vecNums.size() << "\n";
+	cout << vecAnswers.size() << "\n";
 
-	for (auto& iter : vecNums)
+	for (auto& iter : vecAnswers)
 		cout << iter << "\n";
-
-
 
 	return 0;
 }
